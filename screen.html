@@ -1,0 +1,13 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صفحه نمایش بازی</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/s.css"></head><body><div class="w" style="max-width:1100px;text-align:center">
+<img class="logo" src="/logo.jpg" alt="عصرنو"><h1 id="qt" style="font-size:clamp(28px,5vw,56px)"></h1><div id="tm" style="font-size:64px;color:var(--y);font-weight:700"></div>
+<div id="ops" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px"></div><div id="lb" style="max-width:640px;margin:20px auto;font-size:26px"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let S={},off=0;
+async function tick(){try{S=await(await fetch('/api/quiz/state')).json();off=(S.now||Date.now())-Date.now();render()}catch{}setTimeout(tick,1500)}
+function render(){const q=S.q,d=S.correct!==undefined,n=x=>((S.counts||[]).find(c=>c.choice===x)||{}).n||0,tot=(S.counts||[]).reduce((a,c)=>a+c.n,0)||1;
+if(S.status==='board'||!q){$('#qt').textContent=S.status==='board'?'🏆 جدول امتیازات':'برای ورود به بازی: '+location.host+'/play.html';$('#ops').innerHTML=''}else $('#qt').textContent=q.text;
+if(S.status!=='board'&&q)$('#ops').innerHTML=q.o.map((t,i)=>`<div class="card" style="margin:0;font-size:26px;${d&&i===S.correct?'border:3px solid #3ddc84':''}">${esc(t)}${d?`<div class="bar" style="width:${n(i)/tot*100}%"></div><small>${n(i)}</small>`:''}</div>`).join('');
+$('#lb').innerHTML=S.top?S.top.map((x,i)=>`<div class="r"><span>${i+1}. ${esc(x.name)}</span><b>${x.s}</b></div>`).join(''):''}
+setInterval(()=>{const q=S.q;$('#tm').textContent=q&&S.status==='open'&&S.correct===undefined?Math.max(0,Math.ceil(q.secs-(Date.now()+off-S.t)/1000)):''},250);tick();
+</script></body></html>

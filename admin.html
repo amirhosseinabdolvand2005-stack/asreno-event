@@ -1,0 +1,35 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="/s.css"></head><body>
+<div class="w" style="max-width:1100px">
+<div id="L" class="card" style="max-width:360px;margin:60px auto"><label>نام کاربری</label><input id="us" class="l" value="admin"><label>رمز</label><input id="pw" type="password"><p class="err" id="le"></p><button onclick="go()">ورود</button></div>
+<div id="A" hidden><div class="tabs" id="tb"></div>
+<div id="r" hidden><div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><input id="q" placeholder="جستجو: نام، موبایل، تلگرام، کد ملی، کد ورود" style="flex:1;min-width:220px"><input id="cc" class="l" placeholder="کد ورود" style="width:130px"><button class="sm" onclick="ci($('#cc').value)">ثبت ورود</button><button class="sm" onclick="ex()" style="background:#fff">خروجی اکسل</button></div>
+<p class="sub" style="margin-top:8px"><span class="pill" id="cnt"></span></p>
+<div class="card" style="overflow:auto;padding:8px"><table><thead><tr><th>#</th><th>نام</th><th>موبایل</th><th>تلگرام</th><th>کد ملی</th><th>شهر</th><th>شغل</th><th>کد ورود</th><th>ورود</th></tr></thead><tbody id="rb"></tbody></table></div></div>
+<div id="z" hidden><div class="card"><b>سوال جدید</b><input id="zt" placeholder="متن سوال"><input id="za" placeholder="گزینه ۱"><input id="zb" placeholder="گزینه ۲"><input id="zc" placeholder="گزینه ۳"><input id="zd" placeholder="گزینه ۴">
+<label>گزینه درست</label><select id="zk"><option value="0">۱</option><option value="1">۲</option><option value="2">۳</option><option value="3">۴</option></select><label>زمان پاسخ (ثانیه)</label><input id="zs" class="l" value="20"><button onclick="qa()">افزودن سوال</button></div>
+<div class="card"><button class="sm" onclick="zc('close')">بستن سوال و نمایش پاسخ</button><button class="sm" onclick="zc('board')">نمایش جدول امتیاز</button><button class="sm" onclick="confirm('همه امتیازها پاک شود؟')&&zc('reset')" style="background:#ff6b6b">ریست بازی</button><a class="sm" href="/screen.html" target="_blank" style="color:var(--y)">باز کردن صفحه نمایش</a></div>
+<div class="card" id="zl"></div></div>
+<div id="m" hidden><div class="card"><b>مدیر جدید</b><input id="mu" class="l" placeholder="نام کاربری (لاتین)"><input id="mp" class="l" placeholder="رمز (حداقل ۶ حرف)"><select id="mr"><option value="staff">ثبت‌نام و ورود</option><option value="quiz">مدیر کوییز</option><option value="owner">مدیر کل</option></select><button onclick="ma()">افزودن / ویرایش</button></div><div class="card" id="ml"></div></div></div></div>
+<script>
+const $=s=>document.querySelector(s);let A='',R='',D=[],T;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const call=async(p,b)=>{const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'x-auth':encodeURIComponent(A)},body:b?JSON.stringify(b):void 0});return[r.ok,await r.json()]};
+async function go(){A=$('#us').value.trim().toLowerCase()+':'+$('#pw').value;const[ok,j]=await call('me');if(!ok){$('#le').textContent='نام کاربری یا رمز اشتباه است';return}
+R=j.role;$('#L').hidden=1;$('#A').hidden=0;const t=[];if(R!=='quiz')t.push(['r','ثبت‌نام‌ها']);if(R!=='staff')t.push(['z','کوییز']);if(R==='owner')t.push(['m','مدیران']);
+$('#tb').innerHTML=t.map(x=>`<button onclick="tab('${x[0]}')" id="t${x[0]}">${x[1]}</button>`).join('');tab(t[0][0])}
+function tab(k){for(const x of['r','z','m']){$('#'+x).hidden=x!==k;const b=$('#t'+x);b&&b.classList.toggle('on',x===k)}({r:lr,z:lz,m:lm})[k]()}
+async function lr(){[,D]=await call('list?q='+encodeURIComponent($('#q').value));$('#cnt').textContent=D.length+' ثبت‌نام';
+$('#rb').innerHTML=D.map((r,i)=>`<tr><td>${D.length-i}</td><td>${esc(r.name)}</td><td dir=ltr>${esc(r.phone)}</td><td dir=ltr>@${esc(r.telegram)}</td><td dir=ltr>${esc(r.national_id)}</td><td>${esc(r.city)}</td><td>${esc(r.job)}</td><td dir=ltr><b>${esc(r.code)}</b></td><td>${r.checked_in?'✓ '+esc(r.checked_in.slice(11,16)):`<a href="#" onclick="ci('${esc(r.code)}');return false" style="color:var(--y)">ثبت ورود</a>`}</td></tr>`).join('')}
+$('#q').oninput=()=>{clearTimeout(T);T=setTimeout(lr,250)};
+async function ci(c){const[,j]=await call('checkin',{code:c});alert(!j.p?'کد پیدا نشد':j.ok?'ورود ثبت شد: '+j.p.name:'قبلاً وارد شده: '+j.p.name);$('#cc').value='';lr()}
+function ex(){const q=(v,t)=>t?`="${v}"`:`"${String(v??'').replace(/"/g,'""')}"`;
+const rows=[['نام','موبایل','تلگرام','کد ملی','شهر','شغل','کد ورود','ورود','زمان ثبت'].map(x=>q(x)).join(','),...D.map(r=>[q(r.name),q(r.phone,1),q(r.telegram),q(r.national_id,1),q(r.city),q(r.job),q(r.code),q(r.checked_in),q(r.created_at)].join(','))];
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}));a.download='registrations.csv';a.click()}
+async function lz(){const[,l]=await call('quiz/list');$('#zl').innerHTML=l.length?l.map((x,i)=>`<div class="r"><span>${i+1}. ${esc(x.text)} <small class="sub">(درست: ${x.correct+1} · ${x.secs}ث)</small></span><span><button class="sm" onclick="zs(${x.id})">▶ شروع</button><button class="sm" onclick="zd(${x.id})" style="background:#ff6b6b">حذف</button></span></div>`).join(''):'هنوز سوالی نیست'}
+async function qa(){const[ok,j]=await call('quiz/add',{text:$('#zt').value,a:$('#za').value,b:$('#zb').value,c:$('#zc').value,d:$('#zd').value,correct:$('#zk').value,secs:$('#zs').value});if(!ok)return alert(j.error);['zt','za','zb','zc','zd'].forEach(x=>$('#'+x).value='');lz()}
+const zs=async id=>{await call('quiz/start',{id});alert('سوال پخش شد')},zc=async k=>{await call('quiz/'+k,{});alert('انجام شد')},zd=async id=>{await call('quiz/del',{id});lz()};
+async function lm(){const[,l]=await call('admins');$('#ml').innerHTML='<div class="r"><span>admin</span><span class="sub">مدیر کل (اصلی)</span></div>'+l.map(x=>`<div class="r"><span>${esc(x.user)} · ${{staff:'ثبت‌نام و ورود',quiz:'مدیر کوییز',owner:'مدیر کل'}[x.role]}</span><button class="sm" onclick="md('${esc(x.user)}')" style="background:#ff6b6b">حذف</button></div>`).join('')}
+async function ma(){const[ok,j]=await call('admins/add',{user:$('#mu').value,pass:$('#mp').value,role:$('#mr').value});if(!ok)return alert(j.error);$('#mu').value=$('#mp').value='';lm()}
+const md=async u=>{await call('admins/del',{user:u});lm()};
+</script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کد ورود شما</title><meta name="robots" content="noindex"><meta name="theme-color" content="#070b1a"><link rel="stylesheet" href="/s.css"></head><body><div class="w" style="text-align:center;padding-top:40px">
+<img class="logo" src="/logo.jpg" alt="عصرنو"><p class="sub">ثبت‌نام شما با موفقیت انجام شد ✓</p>
+<div class="tk"><p class="sub" style="font-size:14px">همایش</p><h1 style="font-size:28px;margin-bottom:4px">جایگاه «<b>معتبر</b>» نسل بعد</h1>
+<span class="pill">پنجشنبه ۱۹ آذر · ساعت ۸ تا ۱۲</span>
+<div class="cut"></div><p class="sub" style="font-size:14px">دارنده بلیت</p><h2 id="n" style="margin-bottom:14px">…</h2>
+<p class="sub" style="font-size:14px">کد ورود</p><div class="code gold" id="k">······</div></div>
+<p class="sub" style="font-size:14px;margin:18px 0 0">از این صفحه اسکرین‌شات بگیرید؛ روز مراسم کد برای ورود و بازی لازم است.</p>
+<a href="/play.html"><button>ورود به بازی زنده</button></a></div>
+<script>
+fetch('/api/ticket?c='+new URLSearchParams(location.search).get('c')).then(r=>r.json()).then(j=>{
+if(j.error){n.textContent=j.error;return}n.textContent=j.name;k.textContent=j.code;localStorage.c=j.code})
+</script></body></html>
