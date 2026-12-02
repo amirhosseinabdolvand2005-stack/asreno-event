@@ -1,0 +1,29 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ثبت‌نام همایش جایگاه «معتبر» نسل بعد</title>
+<meta name="description" content="ثبت‌نام رایگان همایش جایگاه «معتبر» نسل بعد، پنجشنبه ۱۹ آذر، ساعت ۸ تا ۱۲">
+<meta name="theme-color" content="#070b1a"><link rel="preload" href="/fonts/r.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/s.css"></head><body>
+<div class="w wide"><div class="g">
+<section style="animation:up .7s both">
+<img class="logo" src="/logo.jpg" alt="عصرنو" style="margin:0 0 22px">
+<span class="pill">پنجشنبه ۱۹ آذر · ساعت ۸ تا ۱۲</span>
+<h1 class="st" style="font-size:clamp(38px,7vw,72px);margin:14px 0">جایگاه<br>«<b>معتبر</b>»<br>نسل بعد</h1>
+<p class="sub st">ثبت‌نام کنید، کد ورودتان را بگیرید و روز همایش در بازی زنده شرکت کنید.</p>
+<div class="chips"><span class="chip">ورود رایگان</span><span class="chip">بازی زنده</span><span class="chip">پنجشنبه ۱۹ آذر</span></div>
+<div class="cd" id="cd"></div></section>
+<form class="card" id="f" style="margin:0"><h2 style="font-size:22px">ثبت‌نام</h2><p class="sub st" style="font-size:14px">اطلاعات خود را وارد کنید تا کد ورودتان صادر شود.</p>
+<div class="f2"><div><label>نام و نام خانوادگی</label><input name="name" required minlength="3" autocomplete="name"></div>
+<div><label>شماره موبایل</label><input name="phone" class="l" inputmode="numeric" placeholder="09123456789" required autocomplete="tel"></div>
+<div><label>آیدی تلگرام</label><input name="telegram" class="l" placeholder="@username" required></div>
+<div><label>کد ملی</label><input name="national_id" class="l" inputmode="numeric" maxlength="10" required></div>
+<div><label>شهر</label><input name="city"></div><div><label>شغل / رشته</label><input name="job"></div></div>
+<p class="err" id="e"></p><button>ثبت‌نام و دریافت کد ورود</button></form></div></div>
+<script>
+const f=document.forms[0],e=document.getElementById('e'),F=n=>n.toLocaleString('fa-IR').padStart(2,'۰');
+f.onsubmit=async v=>{v.preventDefault();e.textContent='';const b=f.querySelector('button');b.disabled=1;b.textContent='در حال ثبت…';
+try{const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))}),j=await r.json();
+if(!r.ok)throw j.error;location.href='/ticket.html?c='+j.code}catch(x){e.textContent=x||'خطا در ارتباط';b.disabled=0;b.textContent='ثبت‌نام و دریافت کد ورود'}};
+const T=Date.UTC(2026,11,10,4,30);
+function tk(){let s=Math.floor((T-Date.now())/1e3);const c=document.getElementById('cd');if(s<=0){c.innerHTML='<span class="pill">همایش آغاز شده است</span>';return}
+c.innerHTML=[[86400,'روز'],[3600,'ساعت'],[60,'دقیقه'],[1,'ثانیه']].map(([d,l])=>{const v=Math.floor(s/d);s%=d;return`<div>${F(v)}<small>${l}</small></div>`}).join('')}
+tk();setInterval(tk,1e3);
+</script></body></html>

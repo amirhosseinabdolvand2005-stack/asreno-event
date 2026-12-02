@@ -1,0 +1,24 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازی زنده</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/s.css"></head><body><div class="w">
+<img class="logo" src="/logo.jpg" alt="عصرنو">
+<div id="j" class="card"><label>کد ورود شما</label><input id="cd" class="l" maxlength="6" style="text-transform:uppercase"><p class="err" id="je"></p><button onclick="join()">ورود به بازی</button></div>
+<div id="g" hidden><p class="sub" id="who"></p><h2 id="qt" style="text-align:center;margin:12px 0"></h2><p class="sub" id="tm" style="font-size:28px;color:var(--y)"></p>
+<div id="ops" class="o"></div><p class="sub" id="msg" style="margin-top:12px"></p><div id="lb" class="card" hidden></div></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let C=localStorage.c||'',S={},off=0,mine=null,qid=0,fet=0;
+async function join(){const c=($('#cd').value||C).trim().toUpperCase();const r=await fetch('/api/quiz/me?code='+c),j=await r.json();
+if(!r.ok){$('#je').textContent=j.error;return}C=localStorage.c=c;$('#j').hidden=1;$('#g').hidden=0;$('#who').textContent=j.name;tick()}
+async function tick(){try{S=await(await fetch('/api/quiz/state')).json();off=(S.now||Date.now())-Date.now();render()}catch{}setTimeout(tick,2000)}
+function render(){const q=S.q,d=S.correct!==undefined;
+if(!q){$('#qt').textContent='منتظر شروع بازی باشید…';$('#ops').innerHTML='';return}
+if(q.id!==qid){qid=q.id;mine=null;fet=0;$('#msg').textContent=''}
+$('#qt').textContent=q.text;
+$('#ops').innerHTML=q.o.map((t,i)=>`<button data-i="${i}" ${mine!==null||d?'disabled':''} style="${d&&i===S.correct?'background:#3ddc84;opacity:1':d&&i===mine?'background:#ff6b6b;opacity:1':mine===i?'background:#fff':''}">${esc(t)}</button>`).join('');
+if(d&&fet!==qid){fet=qid;fetch('/api/quiz/me?code='+C+'&qid='+qid).then(r=>r.json()).then(j=>{$('#msg').textContent=(j.last?(j.last.pts?'✅ +'+j.last.pts:'❌ پاسخ اشتباه'):'⏱ پاسخ ندادید')+' · امتیاز: '+j.total+' · رتبه: '+j.rank})}
+$('#lb').hidden=!S.top;if(S.top)$('#lb').innerHTML=S.top.map((x,i)=>`<div class="r"><span>${i+1}. ${esc(x.name)}</span><b>${x.s}</b></div>`).join('')}
+setInterval(()=>{const q=S.q;$('#tm').textContent=q&&S.status==='open'&&S.correct===undefined?Math.max(0,Math.ceil(q.secs-(Date.now()+off-S.t)/1000)):''},250);
+$('#ops').onclick=async e=>{const i=e.target.dataset.i;if(i===undefined||mine!==null)return;mine=+i;render();
+const r=await fetch('/api/quiz/answer',{method:'POST',body:JSON.stringify({code:C,c:+i})}),j=await r.json();$('#msg').textContent=r.ok?'پاسخ ثبت شد ✓':j.error};
+if(C){$('#cd').value=C;join()}
+</script></body></html>
